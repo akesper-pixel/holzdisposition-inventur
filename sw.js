@@ -1,69 +1,43 @@
-/* HolzDisposition iPhone V4 – robuster Offline-Service-Worker */
-const CACHE = 'holzdisposition-mobile-v4-4-fotoanalyse';
-const CORE = ['./index.html'];
-const OPTIONAL = ['./manifest.webmanifest', './icon-192.png', './icon-512.png'];
-const scopeURL = new URL(self.registration.scope);
-const inScope = url => url.origin === scopeURL.origin && url.pathname.startsWith(scopeURL.pathname);
-
+/* MaterialControl Mobile V4.5.0 TEST – Offline */
+const CACHE = 'holzdisposition-mobile-v4-5-0-materialcontrol-icon2-test';
+const scope = new URL(self.registration.scope);
+const page = new URL('index.html', scope).href;
+const assets = ['manifest.webmanifest','icon-192.png','icon-512.png'].map(p=>new URL(p,scope).href);
 self.addEventListener('install', event => {
-  event.waitUntil((async () => {
+  event.waitUntil((async()=>{
     const cache = await caches.open(CACHE);
-    // index.html is mandatory. If offline during an update, keep the old worker.
-    await cache.add(new Request(CORE[0], {cache: 'reload'}));
-    // Optional assets must never block installation.
-    await Promise.allSettled(OPTIONAL.map(asset => cache.add(asset)));
+    await cache.add(new Request(page,{cache:'reload'}));
+    await Promise.allSettled(assets.map(p=>cache.add(new Request(p,{cache:'reload'}))));
     await self.skipWaiting();
   })());
 });
-
 self.addEventListener('activate', event => {
-  event.waitUntil((async () => {
-    const keys = await caches.keys();
-    await Promise.all(keys.filter(key => key.startsWith('holzdisposition-mobile-') && key !== CACHE).map(key => caches.delete(key)));
+  event.waitUntil((async()=>{
+    await Promise.all((await caches.keys()).filter(k=>k.startsWith('holzdisposition-mobile-') && k!==CACHE).map(k=>caches.delete(k)));
     await self.clients.claim();
   })());
 });
-
 self.addEventListener('fetch', event => {
-  const req = event.request;
-  if (req.method !== 'GET') return;
-  const url = new URL(req.url);
-  if (!inScope(url)) return;
-
-  if (req.mode === 'navigate') {
-    event.respondWith((async () => {
-      const cache = await caches.open(CACHE);
+  const req=event.request;
+  if(req.method!=='GET') return;
+  const url=new URL(req.url);
+  if(url.origin!==scope.origin) return;
+  if(req.mode==='navigate' && (url.pathname===scope.pathname || url.pathname===new URL(page).pathname)) {
+    event.respondWith((async()=>{
+      const cache=await caches.open(CACHE);
       try {
-        const response = await fetch(req, {cache: 'no-store'});
-        if (response.ok && response.type === 'basic') {
-          // Save the latest page for offline use, regardless of / or /index.html.
-          await cache.put('./index.html', response.clone());
-        }
+        const response=await fetch(req,{cache:'no-store'});
+        if(!response.ok) throw Error('HTTP '+response.status);
+        if(response.type==='basic') await cache.put(page,response.clone());
         return response;
-      } catch (error) {
-        const fallback = await cache.match('./index.html') || await caches.match('./index.html');
-        if (fallback) return fallback;
-        return Response.error();
-      }
+      } catch {return (await cache.match(page)) || Response.error();}
     })());
-    return;
+  } else if(assets.includes(url.href)) {
+    event.respondWith((async()=>{
+      const cache=await caches.open(CACHE);
+      const cached=await cache.match(req);
+      if(cached) return cached;
+      try {const response=await fetch(req);if(response.ok && response.type==='basic') await cache.put(req,response.clone());return response;} catch {return Response.error();}
+    })());
   }
-
-  // Only known local static resources are cached; JSON imports/exports and
-  // unrelated requests are not intercepted.
-  const allowed = new Set(['manifest.webmanifest', 'icon-192.png', 'icon-512.png']);
-  const filename = url.pathname.slice(scopeURL.pathname.length);
-  if (!allowed.has(filename)) return;
-  event.respondWith((async () => {
-    const cache = await caches.open(CACHE);
-    const cached = await cache.match(req);
-    if (cached) return cached;
-    try {
-      const response = await fetch(req);
-      if (response.ok && response.type === 'basic') await cache.put(req, response.clone());
-      return response;
-    } catch (error) {
-      return Response.error();
-    }
-  })());
 });

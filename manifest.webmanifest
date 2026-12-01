@@ -1,24 +1,26 @@
 {
-  "name": "HolzDisposition – Mobile Inventur",
-  "short_name": "HolzInventur",
-  "description": "Private Offline-Inventur mit Dateiimport in HolzDisposition",
+  "id": "./index.html",
+  "name": "MaterialControl Mobile – Bestandsaufnahme",
+  "short_name": "MaterialControl",
+  "description": "Lokale digitale Bestandsaufnahme – V4.5.0 TEST",
+  "lang": "de",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#f1f5f6",
-  "theme_color": "#15565a",
+  "background_color": "#f4f4f4",
+  "theme_color": "#292929",
   "icons": [
     {
       "src": "icon-192.png",
       "sizes": "192x192",
       "type": "image/png",
-      "purpose": "any maskable"
+      "purpose": "any"
     },
     {
       "src": "icon-512.png",
       "sizes": "512x512",
       "type": "image/png",
-      "purpose": "any maskable"
+      "purpose": "any"
     }
   ]
 }
