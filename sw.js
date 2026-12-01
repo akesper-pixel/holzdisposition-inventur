@@ -1,5 +1,5 @@
-/* MaterialControl Mobile V4.5.0 TEST – Offline */
-const CACHE = 'holzdisposition-mobile-v4-5-0-materialcontrol-icon2-test';
+/* MaterialControl Mobile V4.6.0 TEST – Offline */
+const CACHE = 'holzdisposition-mobile-v4-6-0-materialcontrol-icon2-test';
 const scope = new URL(self.registration.scope);
 const page = new URL('index.html', scope).href;
 const assets = ['manifest.webmanifest','icon-192.png','icon-512.png'].map(p=>new URL(p,scope).href);
@@ -41,3 +41,5 @@ self.addEventListener('fetch', event => {
     })());
   }
 });
+
+// V4.6.0
